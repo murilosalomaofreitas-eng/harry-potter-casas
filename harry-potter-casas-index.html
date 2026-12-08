@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Personagens de Hogwarts</title>
+<style>
+  body{font-family:Georgia,serif;background:#1a1423;color:#f3e9d2;margin:0;padding:20px}
+  h1{text-align:center;color:#d3a625}
+  .filtros{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+  input,select{padding:10px;border-radius:8px;border:none;font-size:1rem}
+  #lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;max-width:1000px;margin:auto}
+  .card{border-radius:12px;overflow:hidden;text-align:center;padding-bottom:10px;background:#2b2138;border-top:6px solid #888}
+  .card.Gryffindor{border-color:#ae0001}
+  .card.Slytherin{border-color:#2a623d}
+  .card.Ravenclaw{border-color:#222f5b}
+  .card.Hufflepuff{border-color:#ecb939}
+  .card img,.sem-foto{width:100%;height:230px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:3rem;background:#3a2d4a}
+  .card h3{margin:8px 0 4px;font-size:1rem}
+  .card p{margin:2px;font-size:.85rem;opacity:.8}
+  #msg{text-align:center}
+</style>
+</head>
+<body>
+<h1>⚡ Personagens de Hogwarts</h1>
+<div class="filtros">
+  <input id="busca" placeholder="Buscar por nome...">
+  <select id="casa">
+    <option value="">Todas as casas</option>
+    <option>Gryffindor</option>
+    <option>Slytherin</option>
+    <option>Ravenclaw</option>
+    <option>Hufflepuff</option>
+  </select>
+</div>
+<p id="msg">Carregando...</p>
+<div id="lista"></div>
+
+<script>
+// API usada: HP-API (https://hp-api.onrender.com)
+const API_URL = "https://hp-api.onrender.com/api/characters";
+let todos = [];
+
+// >>> AQUI O CÓDIGO CHAMA A API <<<
+async function carregarPersonagens() {
+  try {
+    const resposta = await fetch(API_URL);      // chamada à API (traz todos de uma vez)
+    todos = await resposta.json();
+    filtrar();
+  } catch (erro) {
+    document.getElementById("msg").textContent = "Erro ao carregar a API. Tente de novo em instantes.";
+  }
+}
+
+// filtra no próprio navegador, sem chamar a API de novo
+function filtrar() {
+  const nome = document.getElementById("busca").value.toLowerCase();
+  const casa = document.getElementById("casa").value;
+  const filtrados = todos.filter(p =>
+    p.name.toLowerCase().includes(nome) && (casa === "" || p.house === casa));
+  document.getElementById("msg").textContent = `${filtrados.length} personagens`;
+  document.getElementById("lista").innerHTML = filtrados.map(p => `
+    <div class="card ${p.house}">
+      ${p.image ? `<img src="${p.image}" alt="${p.name}">` : `<div class="sem-foto">🧙</div>`}
+      <h3>${p.name}</h3>
+      <p>${p.house || "Sem casa"}</p>
+      <p>${p.actor ? "Ator: " + p.actor : ""}</p>
+    </div>`).join("");
+}
+
+document.getElementById("busca").oninput = filtrar;
+document.getElementById("casa").onchange = filtrar;
+carregarPersonagens();
+</script>
+</body>
+</html>
